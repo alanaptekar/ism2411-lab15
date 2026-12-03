@@ -69,3 +69,86 @@ pct_above_avg = ((peak_rev - avg_rev) / avg_rev) * 100
 print(f"Peak Month: {peak_month} | Percentage Above Average: {pct_above_avg:.2f}%")
 
 # --- Exercise 2 ---
+
+import os
+import matplotlib.pyplot as plt
+
+os.makedirs('charts', exist_ok=True)
+
+mean_rev = df['revenue'].mean()
+median_rev = df['revenue'].median()
+
+print(f"Mean Order Size: ${mean_rev:,.2f}")
+print(f"Median Order Size: ${median_rev:,.2f}")
+
+plt.figure(figsize=(10, 6))
+plt.hist(df['revenue'], bins=20, color='steelblue', edgecolor='black', alpha=0.8)
+
+plt.axvline(mean_rev, color='red', linestyle='--', linewidth=1.5, label=f'Mean (${mean_rev:,.2f})')
+plt.axvline(median_rev, color='green', linestyle='-', linewidth=1.5, label=f'Median (${median_rev:,.2f})')
+
+plt.title('Order Size Distribution', fontsize=14, fontweight='bold')
+plt.xlabel('Revenue ($)', fontsize=12)
+plt.ylabel('Frequency (Number of Orders)', fontsize=12)
+plt.legend()
+plt.grid(axis='y', alpha=0.3)
+
+plt.tight_layout()
+plt.savefig('charts/q3_order_distribution.png', dpi=300)
+plt.show()
+
+"""
+The distribution of order sizes is right-skewed, indicating that while most orders are
+ of smaller amounts, there are a few significantly larger orders that increase the mean.
+The mean is higher than the median, which is typical in skewed distributions. 
+This suggests that the business may have a few high-value customers or large orders that 
+are impacting overall revenue.
+"""
+
+# --- Exercise 3 ---
+
+"""
+Which Product Category Generates the Most Revenue?
+"""
+
+import pandas as pd
+import matplotlib.pyplot as plt
+import os
+
+os.makedirs("charts", exist_ok=True)
+
+df = pd.read_csv("clean_sales.csv")
+
+category_revenue = (
+    df.groupby("product_category")["revenue"]
+    .sum()
+    .sort_values(ascending=False)
+)
+
+plt.figure(figsize=(10, 6))
+
+plt.bar(category_revenue.index, category_revenue.values)
+
+plt.title("Total Revenue by Product Category")
+plt.xlabel("Product Category")
+plt.ylabel("Total Revenue ($)")
+
+plt.xticks(rotation=35, ha="right")
+plt.tight_layout()
+
+plt.savefig("charts/q4_custom.png", dpi=300)
+plt.show()
+
+print("Highest Revenue Category:",
+      category_revenue.idxmax())
+
+print("Highest Revenue:",
+      f"${category_revenue.max():,.2f}")
+
+print("Lowest Revenue Category:",
+      category_revenue.idxmin())
+
+print("Lowest Revenue:",
+      f"${category_revenue.min():,.2f}")
+
+# --- Exercise 4 ---
